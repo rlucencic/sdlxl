@@ -47,3 +47,8 @@ bool rom_store_load(rom_id_t id, uint8_t *buf)
     uint32_t size = rom_store_size(id);
     return emu_rom_read(roms[id].name, buf, size) == (long)size && plausible(buf, size);
 }
+
+bool rom_store_from_sd(rom_id_t id)
+{
+    return id < ROM_COUNT;
+}

@@ -20,7 +20,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../sdlemu" sdlemu)
 
-file(GLOB XL_SOURCES "${ESP32XL_DIR}/components/atari_xl/*.c")
+file(GLOB XL_SOURCES CONFIGURE_DEPENDS "${ESP32XL_DIR}/components/atari_xl/*.c")
 add_executable(sdlxl
     src/main.c
     src/settings.c
