@@ -96,7 +96,9 @@ static void screen_mode(emu_screen_t *mode)
  * keys are Ctrl with - = + *. F1 HELP, F2 START, F3 SELECT, F4 OPTION, F5
  * RESET, F7 or Pause BREAK. The numeric keypad is the joystick (8 4 6 2
  * and the diagonals, 0 or 5 fire) in port 1 (F11 switches to 2); F12 makes
- * the cursor keys the joystick too (Alt: fire).
+ * the cursor keys the joystick too (Alt: fire). Gamepads (the runtime's):
+ * pad 0 is that joystick too, pad 1 the other port's (any button fire);
+ * Start START, Back SELECT.
  */
 #define K_RETURN    0x0C
 #define K_ESC       0x1C
@@ -136,7 +138,7 @@ typedef struct {
 static held_t s_held[256];      /* per HID usage */
 static bool s_pc_shift_l, s_pc_shift_r, s_pc_ctrl_l, s_pc_ctrl_r;
 static bool s_shift, s_ctrl;    /* as the Atari has them now */
-static uint8_t s_joy_pad, s_joy_arrows;
+static uint8_t s_joy_pad, s_joy_arrows, s_joy_gamepads[EMU_PADS];
 static bool s_arrows_joystick;
 
 static void set_shift(bool on)
@@ -185,11 +187,36 @@ static void release(uint8_t usage)
     }
 }
 
+/* The keypad's port (settings.joystick) or the other: the keypad, the
+ * cursor keys and every gamepad but pad 1 in the first, pad 1 in the other
+ */
+static uint8_t joystick_bits(bool keypad_port)
+{
+    uint8_t b = keypad_port ? s_joy_pad | s_joy_arrows : 0;
+    for (int i = 0; i < EMU_PADS; i++) {
+        b |= (i == 1) != keypad_port ? s_joy_gamepads[i] : 0;
+    }
+    return b;
+}
+
 static void joystick_update(void)
 {
-    xl_joystick(settings.joystick, s_joy_pad | s_joy_arrows);
-    xl_joystick(3 - settings.joystick, 0);
+    xl_joystick(settings.joystick, joystick_bits(true));
+    xl_joystick(3 - settings.joystick, joystick_bits(false));
 }
+
+static void gamepad(int pad, const emu_pad_t *p)
+{
+    s_joy_gamepads[pad] = (uint8_t)((p->buttons & EMU_PAD_UP ? XL_JOY_UP : 0) |
+                                    (p->buttons & EMU_PAD_DOWN ? XL_JOY_DOWN : 0) |
+                                    (p->buttons & EMU_PAD_LEFT ? XL_JOY_LEFT : 0) |
+                                    (p->buttons & EMU_PAD_RIGHT ? XL_JOY_RIGHT : 0) |
+                                    (p->buttons & (EMU_PAD_FIRE | EMU_PAD_FIRE2) ? XL_JOY_FIRE : 0));
+    joystick_update();
+}
+
+/* A pad's Start and Back: F2 START, F3 SELECT (the rest the joystick) */
+static const uint8_t gamepad_keys[8] = { [6] = 0x3B, [7] = 0x3C };
 
 static bool keypad_joystick(uint8_t usage, bool pressed)
 {
@@ -672,10 +699,11 @@ static void status(emu_json_t *j, int section)
                 (c.consol & 4) ? " OPTION" : "");
         }
         emu_json_row(j, "Keyboard", text);
-        uint8_t joy = s_joy_pad | s_joy_arrows;
+        uint8_t joy = joystick_bits(true);
         n = 0;
-        add(text, sizeof(text), &n, "Port %d: keypad (0, 5 fire)%s; F11 swaps ports, F12 the cursor keys",
-            settings.joystick, s_arrows_joystick ? " and cursor keys (Alt fire)" : "");
+        add(text, sizeof(text), &n, "Port %d: keypad (0, 5 fire)%s, gamepad 0; port %d: gamepad 1; F11 swaps "
+            "ports, F12 the cursor keys", settings.joystick, s_arrows_joystick ? ", cursor keys (Alt fire)" : "",
+            3 - settings.joystick);
         if (joy) {
             static const char *const dirs[5] = { "up", "down", "left", "right", "fire" };
             add(text, sizeof(text), &n, "; now:");
@@ -807,6 +835,8 @@ static const emu_machine_t machine = {
     .audio_render = xl_audio_render,
     .audio_pending = xl_audio_pending,
     .hid_key = hid_key,
+    .gamepad = gamepad,
+    .gamepad_keys = gamepad_keys,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
     .disks = &disks,

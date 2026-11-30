@@ -166,7 +166,8 @@ F5 RESET, F7 or Pause BREAK.
 
 **Joystick**: the numeric keypad (8 4 6 2 and the diagonals, 0 or 5 fire) in
 port 1; F11 switches it to port 2. F12 makes the cursor keys the joystick as
-well, with Alt as fire.
+well, with Alt as fire. A gamepad is that joystick too, a second one port 2's
+(the d-pad or the left stick, any button fire; Start is START, Back SELECT).
 
 ## How it works
 
