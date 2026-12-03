@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>An Atari 800XL or 130XE in an SDL 3 window on Linux or macOS.</b><br>
-  6502C with ANTIC's DMA to the cycle, GTIA with all its modes, POKEY sound, disk drives D1: and D2: with ATR and XFD images.
+  6502C with ANTIC's DMA to the cycle, GTIA with all its modes, POKEY sound, disk drives D1: and D2: with ATR and XFD images, XEX programs launched without DOS.
 </p>
 
 <p align="center">
@@ -87,6 +87,11 @@ It belongs to the SDL desktop family of the ESP32 emulators:
   whole bus, byte by byte at 19,200 baud
 - **New blank disks**: 90 KB single, 130 KB enhanced (1050) or 180 KB double
   density, ready for DOS to format
+- **Programs** (`.XEX`, `.COM`, `.EXE`: Atari DOS binary files) in the
+  Program slot beside the drives start without a DOS disk: the Atari is
+  switched off and on with BASIC off, and the file is loaded as DOS 2.5
+  loads it (its INIT parts too), at once; again at each reset until it's
+  ejected
 
 **Around it**
 - **A window** of its own on the Pi's desktop (X11 or Wayland), resizable, full screen
@@ -219,9 +224,12 @@ flowchart LR
 - Over X forwarding (`ssh -Y`) every changed picture crosses the network: 8 to 15 a second.
 - Tested so far with BASIC, the Self Test, Atari DOS 2.5 (formatting and
   copying too), MyDOS 4.50 in double density, the 130XE's banks and a few
-  graphics demos; **games haven't been tried yet**.
-- No cartridges, `.XEX` or `.CAS` files, no copy-protected disk images
-  (`.ATX`, `.PRO`); no cassette, printer or 850 interface.
+  graphics demos; of games, Archon II from the Program slot here (and
+  esp32xl's desktop build launched 2332 XEX files).
+- Programs started from the Program slot have no DOS: the few that open
+  files through it need a DOS disk with the file on it, loaded from DOS.
+- No cartridges or `.CAS` files, no copy-protected disk images (`.ATX`,
+  `.PRO`); no cassette, printer or 850 interface.
 - ANTIC reads its registers as a line begins: a change in the middle of a
   line (a new character set, scrolling) shows from the next line. NTSC
   colour artefacts in high resolution aren't shown.

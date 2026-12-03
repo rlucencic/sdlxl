@@ -33,4 +33,8 @@ Checked on the Pi (2026-11-15, headless): the 800XL (PAL, BASIC) at 100%,
 BASIC typed into; a blank ATR made in D1:; the 130XE (FRE(0) 37902). A
 blank disk in D1: at power-on keeps the OS trying to boot it (as a real
 one): eject it first. Not yet: the window by hand, sound heard, DOS and
-saving to disk, games, NTSC.
+saving to disk, games, NTSC. The Program slot (2026-12-03, headless, a
+data folder of its own): Archon II named on the command line went into
+it, loaded at the OS's boot (5 segments, 1 INIT, RUN $2DB6) to its title
+screens, the web API's drive detail says so; started again without it on
+the command line the kept slot launched it, the console's `r` again.
