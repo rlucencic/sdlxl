@@ -87,6 +87,21 @@ It belongs to the SDL desktop family of the ESP32 emulators:
   whole bus, byte by byte at 19,200 baud
 - **New blank disks**: 90 KB single, 130 KB enhanced (1050) or 180 KB double
   density, ready for DOS to format
+- **Cartridges** go in `~/sdlemu/xl/roms/`. Select **Disks → Cartridge**
+  to insert or eject one. Either action power-cycles the Atari. Eject a
+  Program before inserting a cartridge and vice versa. D1 and D2 remain available.
+  Supported `.car` types (atari800's numbers): standard 8 and 16 KB (1, 2);
+  OSS 034M, M091, 043M and 8 KB (3, 15, 45, 44); DB 32 KB (5); Williams 32
+  and 64 KB (22, 8); Express and Diamond 64 KB (9, 10); SpartaDOS X 64 and
+  128 KB (11, 43); XEGS 32 KB to 1 MB (12–14, 23–25) and its 64 KB with
+  banks 8–15 (67); Switchable XEGS 32 KB to 1 MB (33–38); MegaCart 16 KB to
+  1 MB (26–32); Phoenix 8 KB and Blizzard 16 KB (39, 40); Atarimax 128 KB
+  and 1 MB, old and new (41, 42, 75); Turbosoft 64 and 128 KB (50, 51);
+  Atrax 128 KB (68). The setup screen and web page show the kind found.
+  Raw `.rom` and `.bin` files must be 8 or 16 KB (standard, or MAC/65 by its
+  signature): a bigger raw image is refused, because its size doesn't say
+  how it switches banks; use a checksummed `.car`. 5200 and right-slot
+  cartridges are refused with the reason.
 - **Programs** (`.XEX`, `.COM`, `.EXE`: Atari DOS binary files) in the
   Program slot beside the drives start without a DOS disk: the Atari is
   switched off and on with BASIC off, and the file is loaded as DOS 2.5
@@ -145,6 +160,11 @@ part of this repository.
    insert them on the setup screen's **Disks** page.
 
 ## Using it
+
+On macOS use Control+Command in place of Ctrl+Alt in the table below.
+**Command → Show Setup Page** also toggles setup.
+
+To start with a cartridge, run `build/sdlxl -S ~/sdlemu/xl/roms/MAC-65-v1.01.car`.
 
 | To | Do |
 |---|---|
@@ -229,7 +249,7 @@ flowchart LR
   esp32xl's desktop build launched 2332 XEX files).
 - Programs started from the Program slot have no DOS: the few that open
   files through it need a DOS disk with the file on it, loaded from DOS.
-- No cartridges or `.CAS` files, no copy-protected disk images (`.ATX`,
+- No `.CAS` files, no copy-protected disk images (`.ATX`,
   `.PRO`); no cassette, printer or 850 interface.
 - ANTIC reads its registers as a line begins: a change in the middle of a
   line (a new character set, scrolling) shows from the next line. NTSC
