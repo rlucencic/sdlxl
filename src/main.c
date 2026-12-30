@@ -467,7 +467,8 @@ static bool accepts(int drive, const char *name)
     if (drive == DRIVE_CAS) {
         return has_ext(name, ".cas");
     }
-    return drive == DRIVE_PROGRAM ? is_program(name) : has_ext(name, ".atr") || has_ext(name, ".xfd");
+    return drive == DRIVE_PROGRAM ? is_program(name) :
+           has_ext(name, ".atr") || has_ext(name, ".xfd") || has_ext(name, ".atx") || has_ext(name, ".pro");
 }
 
 static bool takes_blank(int drive)
@@ -574,7 +575,9 @@ static bool write_protected(int drive)
     return drive >= XL_DRIVES || xl_disk_write_protected(drive);
 }
 
-static const char *const extensions[] = { ".atr", ".xfd", ".xex", ".com", ".exe", ".car", ".rom", ".bin", ".cas", NULL };
+static const char *const extensions[] = {
+    ".atr", ".xfd", ".atx", ".pro", ".xex", ".com", ".exe", ".car", ".rom", ".bin", ".cas", NULL
+};
 static const char *const cart_extensions[] = { ".car", ".rom", ".bin", NULL };
 static const char *const drive_names[] = { "D1:", "D2:", "Program", "Cartridge", "Cassette" };
 static const disks_size_t sizes[] = {
