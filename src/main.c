@@ -345,7 +345,12 @@ static void hid_key(uint8_t usage, bool pressed)
     }
     char c = 0;
     if (usage == 0x64) {
+#ifdef __APPLE__
+        press(usage, K_INVERSE, -1, -1);                      /* Apple ISO ` / ~ -> Atari Inverse */
+        return;
+#else
         c = (s_pc_shift_l || s_pc_shift_r) ? '|' : '\\';     /* the ISO key */
+#endif
     } else if (usage < sizeof(us_plain)) {
         c = (s_pc_shift_l || s_pc_shift_r) ? us_shift[usage] : us_plain[usage];
     }
