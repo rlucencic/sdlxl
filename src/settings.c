@@ -14,6 +14,7 @@ void settings_load(void)
     settings.tv = XL_TV_PAL;
     settings.basic = 1;
     settings.joystick = 1;
+    settings.artifacts = XL_ARTIFACT_OFF;
 
     nvs_handle_t h;
     if (nvs_open(NAMESPACE, NVS_READONLY, &h) != ESP_OK) {
@@ -32,6 +33,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "joystick", &u8) == ESP_OK && (u8 == 1 || u8 == 2)) {
         settings.joystick = u8;
     }
+    if (nvs_get_u8(h, "artifacts", &u8) == ESP_OK && u8 <= XL_ARTIFACT_BROWN_BLUE) {
+        settings.artifacts = u8;
+    }
     nvs_close(h);
 }
 
@@ -46,6 +50,7 @@ void settings_save(void)
     nvs_set_u8(h, "tv", settings.tv);
     nvs_set_u8(h, "basic", settings.basic);
     nvs_set_u8(h, "joystick", settings.joystick);
+    nvs_set_u8(h, "artifacts", settings.artifacts);
     nvs_commit(h);
     nvs_close(h);
 }

@@ -70,6 +70,7 @@ static bool start(void)
     bool basic = s_basic && rom_store_load(ROM_BASIC, s_basic);
     s_cfg.model = settings.model;
     s_cfg.tv = settings.tv;
+    s_cfg.artifacts = settings.artifacts;
     s_cfg.os = s_os;
     s_cfg.basic_rom = basic ? s_basic : NULL;
     s_cfg.basic = basic && settings.basic;
@@ -406,10 +407,27 @@ static void basic_set(int i)
     }
 }
 
+static const char *const artifact_names[] = { "Off", "Blue / brown", "Brown / blue", "" };
+
+static int artifact_get(void)
+{
+    return settings.artifacts <= XL_ARTIFACT_BROWN_BLUE ? settings.artifacts : 0;
+}
+
+static void artifact_set(int i)
+{
+    if (i >= 0 && i <= XL_ARTIFACT_BROWN_BLUE) {
+        settings.artifacts = (uint8_t)i;
+        settings_save();
+        xl_set_artifacts(settings.artifacts);
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
     { "TV", tv_names, tv_get, tv_set, false },
     { "BASIC", basic_names, basic_get, basic_set, false },
+    { "Artifacts", artifact_names, artifact_get, artifact_set, true },
 };
 
 /* ---- Drives D1: and D2:, and the Program slot ----

@@ -10,6 +10,7 @@ typedef struct {
     uint8_t tv;             /* xl_tv_t */
     uint8_t basic;          /* 1: BASIC on */
     uint8_t joystick;       /* port the keypad joystick is in: 1 or 2 */
+    uint8_t artifacts;      /* xl_artifact_t */
 } settings_t;
 
 extern settings_t settings;
