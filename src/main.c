@@ -423,11 +423,30 @@ static void artifact_set(int i)
     }
 }
 
+static const char *const raw_cart_names[] = {
+    "Auto", "XEGS", "SwXEGS", "Mega", "Williams", "Atarimax", "SIC!", "OSS", ""
+};
+
+static int raw_cart_get(void)
+{
+    return settings.raw_cart < XL_RAW_CART_COUNT ? settings.raw_cart : 0;
+}
+
+static void raw_cart_set(int i)
+{
+    if (i >= 0 && i < XL_RAW_CART_COUNT) {
+        settings.raw_cart = (uint8_t)i;
+        settings_save();
+        xl_cart_raw_type(settings.raw_cart);
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
     { "TV", tv_names, tv_get, tv_set, false },
     { "BASIC", basic_names, basic_get, basic_set, false },
     { "Artifacts", artifact_names, artifact_get, artifact_set, true },
+    { "Raw cart", raw_cart_names, raw_cart_get, raw_cart_set, false },
 };
 
 /* ---- Drives D1: and D2:, and the Program slot ----

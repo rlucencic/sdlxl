@@ -11,6 +11,7 @@ typedef struct {
     uint8_t basic;          /* 1: BASIC on */
     uint8_t joystick;       /* port the keypad joystick is in: 1 or 2 */
     uint8_t artifacts;      /* xl_artifact_t */
+    uint8_t raw_cart;       /* raw .ROM/.BIN banking type (0..XL_RAW_CART_COUNT-1) */
 } settings_t;
 
 extern settings_t settings;
